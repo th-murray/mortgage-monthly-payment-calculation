@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mortgage Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FDFAF5;
+    --ink: #1A1612;
+    --espresso: #2D2420;
+    --rust: #C4622D;
+    --rust-light: #E8845A;
+    --rust-pale: #F5DDD1;
+    --slate: #6B6560;
+    --divider: #E2D9CE;
+    --gold: #B8960C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Mono', monospace;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  /* Decorative background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(196,98,45,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -150px; left: -150px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(184,150,12,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--espresso);
+    letter-spacing: -0.02em;
+  }
+
+  h1 span {
+    color: var(--rust);
+    font-style: italic;
+  }
+
+  .subtitle {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--slate);
+    letter-spacing: 0.08em;
+  }
+
+  /* Layout */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 680px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--warm-white);
+    border: 1px solid var(--divider);
+    border-radius: 4px;
+    padding: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .card:nth-child(2) { animation-delay: 0.1s; }
+
+  .card-label {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--divider);
+  }
+
+  /* Form */
+  .field {
+    margin-bottom: 22px;
+  }
+
+  label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 8px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .prefix, .suffix {
+    position: absolute;
+    font-size: 13px;
+    color: var(--slate);
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  .prefix { left: 14px; }
+  .suffix { right: 14px; }
+
+  input[type="number"], input[type="range"], input[type="text"] {
+    width: 100%;
+  }
+
+  input[type="number"], input[type="text"] {
+    background: var(--cream);
+    border: 1px solid var(--divider);
+    border-radius: 3px;
+    padding: 12px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--espresso);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus, input[type="text"]:focus {
+    border-color: var(--rust);
+    box-shadow: 0 0 0 3px rgba(196,98,45,0.1);
+  }
+
+  .has-prefix input { padding-left: 30px; }
+  .has-suffix input { padding-right: 38px; }
+
+  /* Slider */
+  .slider-field { margin-bottom: 22px; }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .slider-value {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rust);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    height: 3px;
+    background: var(--divider);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--rust);
+    cursor: pointer;
+    border: 3px solid var(--warm-white);
+    box-shadow: 0 0 0 1px var(--rust), 0 2px 6px rgba(196,98,45,0.3);
+    transition: transform 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--rust);
+    cursor: pointer;
+    border: 3px solid var(--warm-white);
+    box-shadow: 0 0 0 1px var(--rust);
+  }
+
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+
+  .tick {
+    font-size: 9px;
+    color: var(--slate);
+    letter-spacing: 0.05em;
+  }
+
+  /* Divider */
+  .field-divider {
+    border: none;
+    border-top: 1px dashed var(--divider);
+    margin: 24px 0;
+  }
+
+  /* Result card */
+  .result-card {
+    background: var(--espresso);
+    border: none;
+    color: var(--cream);
+  }
+
+  .result-card .card-label {
+    color: var(--rust-light);
+  }
+
+  .result-card .card-label::after {
+    background: rgba(255,255,255,0.1);
+  }
+
+  .payment-display {
+    text-align: center;
+    padding: 20px 0 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 28px;
+  }
+
+  .payment-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust-light);
+    margin-bottom: 10px;
+  }
+
+  .payment-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(44px, 8vw, 72px);
+    font-weight: 900;
+    color: var(--warm-white);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    transition: all 0.3s ease;
+  }
+
+  .payment-amount.pulse {
+    color: var(--rust-light);
+  }
+
+  .payment-period {
+    font-size: 10px;
+    color: var(--slate);
+    letter-spacing: 0.15em;
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  /* Breakdown */
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 11px;
+  }
+
+  .breakdown-row:last-child { border-bottom: none; }
+
+  .breakdown-key {
+    color: rgba(245,240,232,0.5);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 9px;
+  }
+
+  .breakdown-val {
+    font-weight: 500;
+    color: var(--cream);
+    font-size: 13px;
+  }
+
+  .breakdown-val.highlight {
+    color: var(--rust-light);
+  }
+
+  /* Bar chart */
+  .loan-bar {
+    margin: 24px 0 8px;
+  }
+
+  .bar-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(245,240,232,0.4);
+    margin-bottom: 10px;
+  }
+
+  .bar-track {
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .bar-fill-principal {
+    height: 100%;
+    background: var(--rust);
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .bar-fill-interest {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .bar-legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.5);
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Scenarios */
+  .scenarios-section {
+    grid-column: 1 / -1;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+
+  .scenarios-card {
+    background: var(--warm-white);
+    border: 1px solid var(--divider);
+    border-radius: 4px;
+    padding: 32px;
+  }
+
+  .scenarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 560px) {
+    .scenarios-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .scenario-item {
+    background: var(--cream);
+    border: 1px solid var(--divider);
+    border-radius: 3px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+
+  .scenario-item:hover {
+    border-color: var(--rust);
+    transform: translateY(-2px);
+  }
+
+  .scenario-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--rust);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+
+  .scenario-item:hover::before { transform: scaleX(1); }
+
+  .scenario-rate {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--slate);
+    margin-bottom: 6px;
+  }
+
+  .scenario-payment {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--espresso);
+    margin-bottom: 4px;
+  }
+
+  .scenario-diff {
+    font-size: 10px;
+    color: var(--slate);
+  }
+
+  .scenario-diff.cheaper { color: #5A8F5A; }
+  .scenario-diff.pricier { color: var(--rust); }
+
+  /* Amortization toggle */
+  .amort-toggle {
+    grid-column: 1 / -1;
+    text-align: center;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+
+  .btn-toggle {
+    background: none;
+    border: 1px solid var(--rust);
+    color: var(--rust);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-toggle:hover {
+    background: var(--rust);
+    color: white;
+  }
+
+  /* Amortization table */
+  .amort-section {
+    grid-column: 1 / -1;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .amort-card {
+    background: var(--warm-white);
+    border: 1px solid var(--divider);
+    border-radius: 4px;
+    padding: 32px;
+    overflow-x: auto;
+  }
+
+  .amort-note {
+    font-size: 10px;
+    color: var(--slate);
+    margin-top: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 11px;
+  }
+
+  th {
+    text-align: left;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rust);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(226,217,206,0.5);
+    color: var(--espresso);
+  }
+
+  tr:hover td { background: var(--cream); }
+
+  td.num { text-align: right; }
+
+  /* Points buy-down section */
+  .points-section {
+    grid-column: 1 / -1;
+    animation: fadeUp 0.6s ease 0.25s both;
+  }
+
+  .points-card {
+    background: var(--warm-white);
+    border: 1px solid var(--divider);
+    border-radius: 4px;
+    padding: 32px;
+  }
+
+  .points-intro {
+    font-size: 10px;
+    color: var(--slate);
+    letter-spacing: 0.05em;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .points-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 680px) {
+    .points-inputs { grid-template-columns: 1fr; }
+  }
+
+  .points-result {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 560px) {
+    .points-result { grid-template-columns: 1fr; }
+  }
+
+  .verdict-box {
+    grid-column: 1 / -1;
+    border-radius: 3px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: background 0.4s, border-color 0.4s;
+  }
+
+  .verdict-box.worthit {
+    background: #EBF5EB;
+    border: 1px solid #A8D5A8;
+  }
+
+  .verdict-box.notworth {
+    background: var(--rust-pale);
+    border: 1px solid #D4956A;
+  }
+
+  .verdict-box.neutral {
+    background: var(--cream);
+    border: 1px solid var(--divider);
+  }
+
+  .verdict-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+
+  .verdict-text {}
+
+  .verdict-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--espresso);
+    margin-bottom: 4px;
+  }
+
+  .verdict-detail {
+    font-size: 10px;
+    color: var(--slate);
+    letter-spacing: 0.05em;
+    line-height: 1.6;
+  }
+
+  .stat-box {
+    background: var(--cream);
+    border: 1px solid var(--divider);
+    border-radius: 3px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--rust);
+  }
+
+  .stat-box.green::before { background: #5A8F5A; }
+  .stat-box.gold::before { background: var(--gold); }
+
+  .stat-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--slate);
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--espresso);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-value.green { color: #3D7A3D; }
+  .stat-value.rust { color: var(--rust); }
+
+  .stat-sub {
+    font-size: 10px;
+    color: var(--slate);
+    letter-spacing: 0.05em;
+  }
+
+  /* Year-by-year savings timeline */
+  .timeline {
+    margin-top: 24px;
+  }
+
+  .timeline-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--slate);
+    margin-bottom: 14px;
+  }
+
+  .timeline-rows { display: flex; flex-direction: column; gap: 8px; }
+
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 10px;
+  }
+
+  .tl-year {
+    width: 44px;
+    flex-shrink: 0;
+    color: var(--slate);
+    letter-spacing: 0.08em;
+  }
+
+  .tl-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--divider);
+    border-radius: 3px;
+    overflow: visible;
+    position: relative;
+  }
+
+  .tl-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    position: relative;
+  }
+
+  .tl-bar.positive { background: #5A8F5A; }
+  .tl-bar.negative { background: var(--rust); }
+
+  /* Breakeven line marker */
+  .tl-breakeven-marker {
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 14px;
+    background: var(--gold);
+    border-radius: 1px;
+  }
+
+  .tl-val {
+    width: 72px;
+    flex-shrink: 0;
+    text-align: right;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .tl-val.positive { color: #3D7A3D; }
+  .tl-val.negative { color: var(--rust); }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">Home Purchase Estimator</div>
+    <h1>Your <span>Mortgage</span><br>Calculator</h1>
+    <div class="subtitle">30-year fixed-rate loan · PITI + HOA breakdown</div>
+  </header>
+
+  <div class="grid">
+    <!-- Inputs -->
+    <div class="card">
+      <div class="card-label">Loan Details</div>
+
+      <div class="field">
+        <label>Listing Price</label>
+        <div class="input-wrap has-prefix">
+          <span class="prefix">$</span>
+          <input type="text" id="listingPrice" value="" inputmode="numeric" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Closing Costs</label>
+        <div class="input-wrap has-prefix">
+          <span class="prefix">$</span>
+          <input type="text" id="closingCosts" value="" inputmode="numeric" autocomplete="off">
+        </div>
+      </div>
+
+      <hr class="field-divider">
+
+      <div class="field">
+        <label>Down Payment</label>
+        <div class="input-wrap has-prefix">
+          <span class="prefix">$</span>
+          <input type="text" id="downAmt" value="" inputmode="numeric" autocomplete="off" placeholder="Enter dollar amount">
+        </div>
+        <div style="margin-top:6px;font-size:10px;color:var(--slate)">≈ <span id="downPctDisplay">—</span>% of listing price</div>
+      </div>
+
+      <div class="field">
+        <label>Interest Rate (APR)</label>
+        <div class="input-wrap has-suffix">
+          <input type="text" id="rate" value="" inputmode="decimal" autocomplete="off" placeholder="e.g. 6.25">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+
+      <hr class="field-divider">
+      <div class="card-label" style="margin-bottom:20px;">Monthly Expenses</div>
+
+      <div class="field">
+        <label>Property Tax (annual $)</label>
+        <div class="input-wrap has-prefix">
+          <span class="prefix">$</span>
+          <input type="text" id="propTaxAnnual" value="" inputmode="numeric" autocomplete="off">
+        </div>
+        <div style="margin-top:6px;font-size:10px;color:var(--slate)">≈ <span id="propTaxMonthly">—</span>/mo &nbsp;·&nbsp; <span id="propTaxRateDisplay">—</span>% of listing price</div>
+      </div>
+
+      <div class="field">
+        <label>Home Insurance (annual $)</label>
+        <div class="input-wrap has-prefix">
+          <span class="prefix">$</span>
+          <input type="text" id="homeInsurance" value="" inputmode="numeric" autocomplete="off">
+        </div>
+        <div style="margin-top:6px;font-size:10px;color:var(--slate)">≈ <span id="insuranceMonthly">—</span>/mo</div>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label>HOA Fees (monthly $)</label>
+        <div class="input-wrap has-prefix">
+          <span class="prefix">$</span>
+          <input type="text" id="hoaFees" value="" inputmode="numeric" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="card result-card">
+      <div class="card-label">Monthly Payment</div>
+
+      <div class="payment-display">
+        <div class="payment-label">Total Monthly Payment (PITI + HOA)</div>
+        <div class="payment-amount" id="monthlyPayment">$2,940</div>
+        <div class="payment-period">per month · principal, interest, taxes, insurance & HOA</div>
+      </div>
+
+      <!-- PITI stacked bar -->
+      <div class="loan-bar" style="margin-bottom:20px;">
+        <div class="bar-label">Payment Breakdown</div>
+        <div class="bar-track" style="height:12px;border-radius:6px;overflow:hidden;display:flex;">
+          <div id="stackPI" style="background:var(--rust);height:100%;transition:width 0.5s;"></div>
+          <div id="stackTax" style="background:var(--gold);height:100%;transition:width 0.5s;"></div>
+          <div id="stackIns" style="background:#7BAFC4;height:100%;transition:width 0.5s;"></div>
+          <div id="stackHOA" style="background:#A07DC4;height:100%;transition:width 0.5s;"></div>
+        </div>
+        <div class="bar-legend" style="margin-top:8px;flex-wrap:wrap;gap:10px;">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--rust)"></div>P&amp;I</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Tax</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#7BAFC4"></div>Insurance</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#A07DC4"></div>HOA</div>
+        </div>
+      </div>
+
+      <div class="breakdown-row">
+        <span class="breakdown-key">Principal &amp; Interest</span>
+        <span class="breakdown-val" id="piDisplay">—</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-key">Property Tax</span>
+        <span class="breakdown-val" id="taxDisplay">—</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-key">Home Insurance</span>
+        <span class="breakdown-val" id="insDisplay">—</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-key">HOA Fees</span>
+        <span class="breakdown-val" id="hoaDisplay">—</span>
+      </div>
+
+      <div class="breakdown-row" style="border-top:1px solid rgba(255,255,255,0.15);margin-top:4px;padding-top:14px;">
+        <span class="breakdown-key">Loan Amount</span>
+        <span class="breakdown-val" id="loanAmt">$360,000</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-key">Down Payment</span>
+        <span class="breakdown-val" id="downAmt2">$90,000</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-key">Closing Costs</span>
+        <span class="breakdown-val" id="closingDisplay">$9,000</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-key">Total Cash Needed</span>
+        <span class="breakdown-val highlight" id="totalCash">$99,000</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-key">Total Interest Paid (30yr)</span>
+        <span class="breakdown-val" id="totalInterest">—</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-key">Total P&amp;I Cost (30yr)</span>
+        <span class="breakdown-val" id="totalCost">—</span>
+      </div>
+    </div>
+
+    <!-- Rate scenarios -->
+    <div class="scenarios-section">
+      <div class="scenarios-card">
+        <div class="card-label">Rate Comparison</div>
+        <div style="font-size:10px; color:var(--slate); letter-spacing:0.05em;">Monthly payment at different rates, same loan amount</div>
+        <div class="scenarios-grid" id="scenariosGrid"></div>
+      </div>
+    </div>
+
+    <!-- Points Buy-Down -->
+    <div class="points-section">
+      <div class="points-card">
+        <div class="card-label">Mortgage Points Buy-Down</div>
+        <p class="points-intro">
+          Paying <strong>discount points</strong> upfront lowers your interest rate — typically 1 point = 1% of the loan amount = ~0.25% rate reduction (varies by lender).
+          Enter how much you'd pay for points and what rate the lender is offering, then see whether it's worth it over 5 years.
+        </p>
+
+        <div class="points-inputs">
+          <div class="field" style="margin-bottom:0">
+            <label>Points Cost ($ upfront)</label>
+            <div class="input-wrap has-prefix">
+              <span class="prefix">$</span>
+              <input type="number" id="pointsCost" value="4500" min="0" step="250">
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label>Rate Reduction (%)</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="pointsReduction" value="0.25" min="0.01" max="3" step="0.125">
+              <span class="suffix">%</span>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label>Analysis Period</label>
+            <div class="input-wrap has-suffix">
+              <input type="number" id="analysisPeriod" value="5" min="1" max="15" step="1">
+              <span class="suffix">yrs</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stat boxes -->
+        <div class="points-result" id="pointsResult">
+          <div class="stat-box">
+            <div class="stat-label">Base Rate Monthly Payment</div>
+            <div class="stat-value" id="ptBasePayment">—</div>
+            <div class="stat-sub" id="ptBaseRate">at base APR</div>
+          </div>
+          <div class="stat-box green">
+            <div class="stat-label">Reduced Rate Monthly Payment</div>
+            <div class="stat-value green" id="ptNewPayment">—</div>
+            <div class="stat-sub" id="ptNewRate">at reduced APR</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Monthly Savings</div>
+            <div class="stat-value" id="ptMonthlySavings">—</div>
+            <div class="stat-sub">per month after buying points</div>
+          </div>
+          <div class="stat-box gold">
+            <div class="stat-label">Break-Even Point</div>
+            <div class="stat-value" id="ptBreakeven">—</div>
+            <div class="stat-sub" id="ptBreakevenSub">months to recoup cost</div>
+          </div>
+
+          <!-- Verdict -->
+          <div class="verdict-box neutral" id="verdictBox">
+            <div class="verdict-icon" id="verdictIcon">🏠</div>
+            <div class="verdict-text">
+              <div class="verdict-headline" id="verdictHeadline">Adjust inputs to see your verdict</div>
+              <div class="verdict-detail" id="verdictDetail">Enter your loan details above to calculate whether buying points makes financial sense for your situation.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Year-by-year timeline -->
+        <div class="timeline">
+          <div class="timeline-label">Cumulative Net Savings vs. Points Cost · Year by Year</div>
+          <div class="timeline-rows" id="timelineRows"></div>
+          <div style="margin-top:12px; font-size:9px; color:var(--slate); letter-spacing:0.08em;">
+            <span style="display:inline-block;width:10px;height:2px;background:var(--gold);vertical-align:middle;margin-right:4px;border-radius:1px;"></span>
+            Gold bar = break-even point &nbsp;&nbsp;
+            <span style="display:inline-block;width:10px;height:6px;background:#5A8F5A;vertical-align:middle;margin-right:4px;border-radius:1px;"></span>
+            Green = net savings &nbsp;&nbsp;
+            <span style="display:inline-block;width:10px;height:6px;background:var(--rust);vertical-align:middle;margin-right:4px;border-radius:1px;"></span>
+            Red = still in the hole
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Amort toggle -->
+    <div class="amort-toggle">
+      <button class="btn-toggle" id="amortBtn" onclick="toggleAmort()">▾ Show Amortization Schedule</button>
+    </div>
+
+    <!-- Amortization -->
+    <div class="amort-section" id="amortSection" style="display:none">
+      <div class="amort-card">
+        <div class="card-label">Amortization Schedule</div>
+        <div id="amortTable"></div>
+        <div class="amort-note">* Showing first 12 months. Principal and interest only — excludes taxes, insurance, and PMI.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const fmt = (n) => '$' + Math.round(n).toLocaleString();
+
+  // Parse a text input that may contain commas
+  function parseVal(id) {
+    const raw = document.getElementById(id).value.replace(/,/g, '');
+    return parseFloat(raw) || 0;
+  }
+
+  // Format a text input's value with commas (for dollar fields only)
+  function formatDollarInput(el) {
+    const raw = el.value.replace(/,/g, '').replace(/[^0-9]/g, '');
+    if (raw === '') { el.value = ''; return; }
+    el.value = parseInt(raw, 10).toLocaleString();
+  }
+
+  // Attach comma formatting to a dollar field
+  function attachDollarFormat(id) {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      const pos = el.selectionStart;
+      const oldLen = el.value.length;
+      formatDollarInput(el);
+      // Adjust cursor position after reformatting
+      const newLen = el.value.length;
+      el.selectionStart = el.selectionEnd = Math.max(0, pos + (newLen - oldLen));
+      update();
+    });
+  }
+
+  function calcPayment(principal, annualRate, months = 360) {
+    if (annualRate === 0) return principal / months;
+    const r = annualRate / 100 / 12;
+    return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+  }
+
+  function update() {
+    const listing = parseVal('listingPrice');
+    const closing = parseVal('closingCosts');
+    const rate = parseFloat(document.getElementById('rate').value.replace(/,/g, '')) || 0;
+    const propTaxAnnual = parseVal('propTaxAnnual');
+    const homeInsAnnual = parseVal('homeInsurance');
+    const hoaMonthly = parseVal('hoaFees');
+
+    let downAmt = parseVal('downAmt');
+    downAmt = Math.min(downAmt, listing);
+
+    const principal = listing - downAmt;
+    const piMonthly = calcPayment(principal, rate);
+    const taxMonthly = propTaxAnnual / 12;
+    const taxRate = listing > 0 ? (propTaxAnnual / listing * 100).toFixed(3) : '—';
+    const insMonthly = homeInsAnnual / 12;
+    const totalMonthly = piMonthly + taxMonthly + insMonthly + hoaMonthly;
+
+    const totalPaid = piMonthly * 360;
+    const totalInterest = totalPaid - principal;
+
+    // Helper display elements
+    document.getElementById('propTaxMonthly').textContent = fmt(taxMonthly);
+    document.getElementById('propTaxRateDisplay').textContent = taxRate;
+    document.getElementById('insuranceMonthly').textContent = fmt(insMonthly);
+
+    // Update down payment % display
+    const downPct = listing > 0 ? (downAmt / listing * 100).toFixed(1) : '0.0';
+    document.getElementById('downPctDisplay').textContent = downPct;
+
+    // Total monthly (PITI + HOA)
+    const el = document.getElementById('monthlyPayment');
+    el.textContent = fmt(totalMonthly);
+    el.classList.add('pulse');
+    setTimeout(() => el.classList.remove('pulse'), 300);
+
+    // Breakdown rows
+    document.getElementById('piDisplay').textContent = fmt(piMonthly);
+    document.getElementById('taxDisplay').textContent = fmt(taxMonthly);
+    document.getElementById('insDisplay').textContent = fmt(insMonthly);
+    document.getElementById('hoaDisplay').textContent = hoaMonthly > 0 ? fmt(hoaMonthly) : '—';
+    document.getElementById('loanAmt').textContent = fmt(principal);
+    document.getElementById('downAmt2').textContent = fmt(downAmt);
+    document.getElementById('closingDisplay').textContent = fmt(closing);
+    document.getElementById('totalCash').textContent = fmt(downAmt + closing);
+    document.getElementById('totalInterest').textContent = fmt(totalInterest);
+    document.getElementById('totalCost').textContent = fmt(totalPaid);
+
+    // Stacked bar
+    const barTotal = totalMonthly || 1;
+    document.getElementById('stackPI').style.width = (piMonthly / barTotal * 100) + '%';
+    document.getElementById('stackTax').style.width = (taxMonthly / barTotal * 100) + '%';
+    document.getElementById('stackIns').style.width = (insMonthly / barTotal * 100) + '%';
+    document.getElementById('stackHOA').style.width = (hoaMonthly / barTotal * 100) + '%';
+
+    // Scenarios — 0.125% increments, ±0.625% around current rate (5 steps each side)
+    const scenarioRates = [];
+    for (let i = -5; i <= 5; i++) {
+      const r = Math.round((rate + i * 0.125) * 1000) / 1000;
+      if (r >= 0.5 && r <= 15) scenarioRates.push(r);
+    }
+    const scenarioHTML = scenarioRates.map(r => {
+      const piM = calcPayment(principal, r);
+      const totalM = piM + taxMonthly + insMonthly + hoaMonthly;
+      const diff = totalM - totalMonthly;
+      const diffStr = diff === 0 ? 'Current rate' :
+        diff > 0 ? `+${fmt(diff)}/mo` : `${fmt(diff)}/mo`;
+      const diffClass = diff === 0 ? '' : diff > 0 ? 'pricier' : 'cheaper';
+      return `
+        <div class="scenario-item">
+          <div class="scenario-rate">${r.toFixed(3)}% APR${diff === 0 ? ' ★' : ''}</div>
+          <div class="scenario-payment">${fmt(totalM)}<span style="font-family:'DM Mono';font-size:11px;font-weight:400;color:var(--slate)">/mo</span></div>
+          <div class="scenario-diff ${diffClass}">${diffStr}</div>
+        </div>`;
+    }).join('');
+    document.getElementById('scenariosGrid').innerHTML = scenarioHTML;
+
+    // Amortization
+    buildAmort(principal, rate);
+
+    // Points buy-down
+    updatePoints(principal, rate);
+  }
+
+  function buildAmort(principal, annualRate) {
+    const r = annualRate / 100 / 12;
+    const pmt = calcPayment(principal, annualRate);
+    let balance = principal;
+    let rows = '';
+    for (let m = 1; m <= 12; m++) {
+      const interest = balance * r;
+      const princ = pmt - interest;
+      balance -= princ;
+      rows += `<tr>
+        <td>${m}</td>
+        <td class="num">${fmt(pmt)}</td>
+        <td class="num">${fmt(princ)}</td>
+        <td class="num">${fmt(interest)}</td>
+        <td class="num">${fmt(Math.max(0, balance))}</td>
+      </tr>`;
+    }
+    document.getElementById('amortTable').innerHTML = `
+      <table>
+        <thead><tr>
+          <th>Month</th><th>Payment</th><th>Principal</th><th>Interest</th><th>Balance</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  let amortVisible = false;
+  function toggleAmort() {
+    amortVisible = !amortVisible;
+    document.getElementById('amortSection').style.display = amortVisible ? 'block' : 'none';
+    document.getElementById('amortBtn').textContent = amortVisible
+      ? '▴ Hide Amortization Schedule'
+      : '▾ Show Amortization Schedule';
+  }
+
+  // Points buy-down calculation
+  function updatePoints(principal, baseRate) {
+    const pointsCost = parseFloat(document.getElementById('pointsCost').value) || 0;
+    const reduction = parseFloat(document.getElementById('pointsReduction').value) || 0;
+    const years = parseInt(document.getElementById('analysisPeriod').value) || 5;
+    const newRate = Math.max(0.1, baseRate - reduction);
+
+    const basePayment = calcPayment(principal, baseRate);
+    const newPayment = calcPayment(principal, newRate);
+    const monthlySavings = basePayment - newPayment;
+    const breakevenMonths = monthlySavings > 0 ? Math.ceil(pointsCost / monthlySavings) : Infinity;
+    const breakevenYears = breakevenMonths / 12;
+    const periodMonths = years * 12;
+    const totalSavings = monthlySavings * periodMonths;
+    const netSavings = totalSavings - pointsCost;
+
+    // Update stat boxes
+    document.getElementById('ptBasePayment').textContent = fmt(basePayment);
+    document.getElementById('ptBaseRate').textContent = `at ${baseRate.toFixed(2)}% APR`;
+    document.getElementById('ptNewPayment').textContent = fmt(newPayment);
+    document.getElementById('ptNewRate').textContent = `at ${newRate.toFixed(2)}% APR`;
+    document.getElementById('ptMonthlySavings').textContent = fmt(monthlySavings);
+
+    if (breakevenMonths === Infinity) {
+      document.getElementById('ptBreakeven').textContent = 'Never';
+      document.getElementById('ptBreakevenSub').textContent = 'no savings generated';
+    } else if (breakevenMonths < 12) {
+      document.getElementById('ptBreakeven').textContent = breakevenMonths + ' mo';
+      document.getElementById('ptBreakevenSub').textContent = 'months to recoup cost';
+    } else {
+      document.getElementById('ptBreakeven').textContent = breakevenYears.toFixed(1) + ' yrs';
+      document.getElementById('ptBreakevenSub').textContent = `(${breakevenMonths} months)`;
+    }
+
+    // Verdict
+    const vBox = document.getElementById('verdictBox');
+    const vIcon = document.getElementById('verdictIcon');
+    const vHead = document.getElementById('verdictHeadline');
+    const vDetail = document.getElementById('verdictDetail');
+
+    vBox.className = 'verdict-box';
+    if (monthlySavings <= 0) {
+      vBox.classList.add('notworth');
+      vIcon.textContent = '⚠️';
+      vHead.textContent = 'Points won\'t save you money';
+      vDetail.textContent = `At this rate reduction, your monthly payment doesn't decrease. Points are not recommended.`;
+    } else if (breakevenMonths <= periodMonths) {
+      vBox.classList.add('worthit');
+      vIcon.textContent = '✅';
+      vHead.textContent = `Worth it — you'll save ${fmt(netSavings)} net over ${years} years`;
+      vDetail.textContent = `You break even in ${breakevenYears.toFixed(1)} years (${breakevenMonths} months). After that, every month saves you ${fmt(monthlySavings)}. Over ${years} years, total savings of ${fmt(totalSavings)} easily offset the ${fmt(pointsCost)} upfront cost.`;
+    } else {
+      vBox.classList.add('notworth');
+      vIcon.textContent = '❌';
+      vHead.textContent = `Not worth it within ${years} years`;
+      vDetail.textContent = `You'd break even in ${breakevenYears.toFixed(1)} years, but your analysis window is only ${years} years. Over ${years} years, you'd only save ${fmt(totalSavings)} — ${fmt(Math.abs(netSavings))} less than the ${fmt(pointsCost)} points cost.`;
+    }
+
+    // Year-by-year timeline
+    const maxYears = Math.max(years, Math.min(Math.ceil(breakevenYears) + 1, 15));
+    const showYears = Math.min(maxYears, 15);
+    const maxAbsVal = Math.max(pointsCost, Math.abs(monthlySavings * showYears * 12 - pointsCost));
+
+    let timelineHTML = '';
+    for (let y = 1; y <= showYears; y++) {
+      const cumSavings = monthlySavings * y * 12;
+      const net = cumSavings - pointsCost;
+      const pct = Math.min(Math.abs(net) / maxAbsVal * 100, 100);
+      const isPos = net >= 0;
+      const isAnalysis = y === years;
+      const isBreakeven = breakevenMonths !== Infinity && y === Math.ceil(breakevenYears);
+
+      const beMarker = isBreakeven
+        ? `<div class="tl-breakeven-marker" title="Break-even"></div>`
+        : '';
+
+      timelineHTML += `
+        <div class="timeline-row" style="${isAnalysis ? 'opacity:1;font-weight:500' : 'opacity:0.85'}">
+          <span class="tl-year">Yr ${y}${isAnalysis ? ' ★' : ''}</span>
+          <div class="tl-bar-wrap">
+            <div class="tl-bar ${isPos ? 'positive' : 'negative'}" style="width:${pct}%">
+              ${beMarker}
+            </div>
+          </div>
+          <span class="tl-val ${isPos ? 'positive' : 'negative'}">${isPos ? '+' : ''}${fmt(net)}</span>
+        </div>`;
+    }
+    document.getElementById('timelineRows').innerHTML = timelineHTML;
+  }
+
+  // Attach comma formatting to dollar fields
+  ['listingPrice', 'closingCosts', 'downAmt', 'propTaxAnnual', 'homeInsurance', 'hoaFees'].forEach(attachDollarFormat);
+
+  // Rate field — just trigger update on input
+  document.getElementById('rate').addEventListener('input', update);
+
+  // Points fields
+  ['pointsCost', 'pointsReduction', 'analysisPeriod'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      const listing = parseVal('listingPrice');
+      let downAmt = parseVal('downAmt');
+      downAmt = Math.min(downAmt, listing);
+      const principal = listing - downAmt;
+      const rate = parseFloat(document.getElementById('rate').value) || 0;
+      updatePoints(principal, rate);
+    });
+  });
+
+  // Initial render
+  update();
+</script>
+</body>
+</html>
